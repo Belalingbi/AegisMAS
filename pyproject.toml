@@ -1,0 +1,65 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aegismas"
+version = "1.2.0"
+description = "AegisMAS — Zero-Trust Multi-Agent AI Security Platform (OPA Policy Gate, HITL, DLP, Anti-SSRF MCP, Hardened Orchestrator)"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.11"
+authors = [
+    {name = "Belalingbi", email = "belalingbi@gmail.com"},
+]
+keywords = ["ai-security", "multi-agent", "zero-trust", "opa", "mcp", "prompt-injection", "cybersecurity", "hitl"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Information Technology",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Security",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn>=0.30.0",
+    "pydantic>=2.8.0",
+    "pydantic-settings>=2.4.0",
+    "PyJWT>=2.9.0",
+    "cryptography>=43.0.0",
+    "httpx>=0.27.0",
+    "rich>=13.7.0",
+    "click>=8.1.7",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.24.0",
+    "bandit>=1.7.9",
+]
+
+[project.scripts]
+aegismas = "aegismas.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Belalingbi/AegisMAS"
+Repository = "https://github.com/Belalingbi/AegisMAS"
+Issues = "https://github.com/Belalingbi/AegisMAS/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+asyncio_mode = "auto"
+
+[tool.bandit]
+exclude_dirs = ["tests", ".venv"]

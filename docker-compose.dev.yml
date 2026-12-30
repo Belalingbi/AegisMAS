@@ -1,0 +1,32 @@
+services:
+  opa:
+    image: openpolicyagent/opa:0.70.0-static
+    command:
+      - "run"
+      - "--server"
+      - "--addr=0.0.0.0:8181"
+      - "/policies"
+    volumes:
+      - ./policies:/policies:ro
+    ports:
+      - "127.0.0.1:8181:8181"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  aegismas-gateway:
+    build: .
+    environment:
+      AEGISMAS_OPA_URL: "http://opa:8181"
+      AEGISMAS_ADMIN_KEY: "${AEGISMAS_ADMIN_KEY:-change-me-in-prod}"
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      - opa
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL

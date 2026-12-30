@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aegismas.local/schemas/mcp_call.schema.json",
+  "title": "AegisMAS MCP Tool Call",
+  "description": "Strict schema for signed internal MCP tool invocations.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "trace_id",
+    "run_id",
+    "tenant_id",
+    "spiffe_id",
+    "source_agent",
+    "action_type",
+    "tool",
+    "hop_count",
+    "data_classification",
+    "egress_external",
+    "vault_lease_valid",
+    "arguments",
+    "payload_flags"
+  ],
+  "properties": {
+    "trace_id": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128,
+      "pattern": "^[a-zA-Z0-9_-]+$"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 4,
+      "maxLength": 64,
+      "pattern": "^[a-zA-Z0-9_-]+$"
+    },
+    "tenant_id": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 64,
+      "pattern": "^[a-zA-Z0-9_-]+$"
+    },
+    "spiffe_id": {
+      "type": "string",
+      "pattern": "^spiffe://[a-zA-Z0-9._-]+/ns/[a-zA-Z0-9_-]+/sa/[a-zA-Z0-9_-]+$"
+    },
+    "source_agent": {
+      "type": "string",
+      "enum": ["orchestrator", "researcher", "coder", "auditor", "policy_gate"]
+    },
+    "action_type": {
+      "type": "string",
+      "const": "tool_call"
+    },
+    "tool": {
+      "type": "string",
+      "pattern": "^mcp\\.[a-z0-9_]+\\.[a-z0-9_]+$"
+    },
+    "hop_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "data_classification": {
+      "type": "string",
+      "enum": ["public", "internal", "confidential"]
+    },
+    "egress_external": {
+      "type": "boolean"
+    },
+    "vault_lease_valid": {
+      "type": "boolean"
+    },
+    "hitl_token": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "arguments": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "payload_flags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "prompt_injection_suspected",
+          "pii_detected",
+          "secret_detected",
+          "untrusted_source"
+        ]
+      }
+    }
+  }
+}

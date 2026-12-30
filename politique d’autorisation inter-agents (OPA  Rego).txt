@@ -1,0 +1,61 @@
+package mas.authz
+
+import future.keywords.if
+import future.keywords.in
+
+default decision := {"allow": false, "require_hitl": false, "reason": "default_deny"}
+
+# Matrice de délégation autorisée : source -> ensembles de cibles autorisées
+allowed_targets := {
+    "orchestrator": {"researcher", "coder", "auditor", "policy_gate"},
+    "researcher": {"auditor"},
+    "coder": {"auditor"},
+    "auditor": {"orchestrator"},
+    "policy_gate": {"orchestrator"},
+}
+
+# Outils autorisés par rôle
+allowed_tools := {
+    "orchestrator": set(),
+    "researcher": {"rag.search", "docs.read"},
+    "coder": {"sandbox.exec", "git.diff"},
+    "auditor": {"static_scan.run", "policy.explain"},
+    "policy_gate": set(),
+}
+
+# Actions nécessitant obligatoirement une validation humaine (HITL)
+hitl_tools := {"git.push", "deploy.prod", "iam.update", "db.write"}
+
+valid_envelope if {
+    input.tenant_id != ""
+    input.run_id != ""
+    input.hop_count <= 1          # bloque la délégation transitive / confused deputy
+    input.data_classification in {"public", "internal", "confidential"}
+}
+
+# Cas 1 : Message / délégation inter-agents
+decision := {"allow": true, "require_hitl": false, "reason": "agent_link_allowed"} if {
+    input.action_type == "delegate"
+    valid_envelope
+    input.target_agent in allowed_targets[input.source_agent]
+    not contains_untrusted_directive(input.payload_flags)
+}
+
+# Cas 2 : Appel d'outil via MCP (HITL requis si outil sensible)
+decision := {"allow": false, "require_hitl": true, "reason": "hitl_required"} if {
+    input.action_type == "tool_call"
+    valid_envelope
+    input.tool in hitl_tools
+}
+
+# Cas 3 : Appel d'outil nominal autorisé + garde-fou exfiltration
+decision := {"allow": true, "require_hitl": false, "reason": "tool_allowed"} if {
+    input.action_type == "tool_call"
+    valid_envelope
+    input.tool in allowed_tools[input.source_agent]
+    not (input.data_classification == "confidential" and input.egress_external == true)
+}
+
+contains_untrusted_directive(flags) if {
+    "prompt_injection_suspected" in flags
+}

@@ -1,0 +1,11 @@
+{
+  "action_type": "tool_call",
+  "tenant_id": "acme-prod",
+  "run_id": "run_98f1a2",
+  "source_agent": "coder",
+  "tool": "git.push",
+  "hop_count": 1,
+  "data_classification": "internal",
+  "egress_external": false,
+  "payload_flags": []
+}

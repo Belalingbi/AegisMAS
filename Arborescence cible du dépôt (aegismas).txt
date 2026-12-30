@@ -1,0 +1,29 @@
+aegismas/
+├── docs/
+│   ├── PRD.md
+│   ├── TRD.md
+│   └── assets/aegis-logo.png
+├── policies/
+│   ├── agent_authz.rego
+│   └── agent_authz_test.rego
+├── schemas/
+│   ├── envelope.schema.json          # Contrat strict message inter-agent
+│   └── mcp_call.schema.json          # Contrat appel outil MCP
+├── src/
+│   ├── gateway/                      # AuthN/AuthZ, rate limit, PII/DLP, kill-switch
+│   ├── policy_client/                # Client OPA + cache court + fail-closed
+│   ├── graph/                        # Graphe LangGraph (orchestrator, researcher, coder, auditor)
+│   ├── hitl/                         # File d'approbation humaine (signature + expiration)
+│   ├── memory/                       # RAG cloisonné (tenant_id, RLS, trust_level)
+│   └── mcp_servers/                  # Connecteurs MCP internes signés (sandbox, rag, git)
+├── infra/
+│   ├── k8s/                          # PSA restricted, gVisor/Kata, NetworkPolicies, Cilium
+│   ├── vault/                        # Rôles dynamiques & baux courts par run_id
+│   └── spiffe/                       # SPIRE agent / fédération identités
+├── tests/
+│   ├── unit/
+│   ├── integration/                  # End-to-end avec OPA + mock LLM + sandbox
+│   └── redteam/                      # Prompt injection, confused deputy, SSRF, exfiltration
+├── .github/workflows/
+│   └── security-ci.yml               # SAST, secrets, Rego tests, SBOM, signature, red-team
+└── docker-compose.dev.yml            # Exécution locale reproductible (sans K8s lourd)

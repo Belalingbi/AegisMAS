@@ -1,0 +1,29 @@
+# SPIFFE / SPIRE Workload Identity Definitions for AegisMAS Agents
+entries:
+  - spiffe_id: spiffe://aegismas.local/ns/prod/sa/orchestrator
+    parent_id: spiffe://aegismas.local/spire/agent/k8s_sat/prod
+    ttl: 120
+    selectors:
+      - k8s:ns:aegismas-prod
+      - k8s:sa:orchestrator
+
+  - spiffe_id: spiffe://aegismas.local/ns/prod/sa/researcher
+    parent_id: spiffe://aegismas.local/spire/agent/k8s_sat/prod
+    ttl: 120
+    selectors:
+      - k8s:ns:aegismas-prod
+      - k8s:sa:researcher
+
+  - spiffe_id: spiffe://aegismas.local/ns/prod/sa/coder
+    parent_id: spiffe://aegismas.local/spire/agent/k8s_sat/prod
+    ttl: 120
+    selectors:
+      - k8s:ns:aegismas-prod
+      - k8s:sa:coder
+
+  - spiffe_id: spiffe://aegismas.local/ns/prod/sa/auditor
+    parent_id: spiffe://aegismas.local/spire/agent/k8s_sat/prod
+    ttl: 120
+    selectors:
+      - k8s:ns:aegismas-prod
+      - k8s:sa:auditor
